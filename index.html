@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gradasi Generator — JMX Group</title><meta name="description" content="Generator gradasi CSS gratis untuk kreator: pilih 2–3 warna, atur sudut, pakai preset, lalu salin kode CSS-nya. Versi open-source dasar dari konsep GradasiKu."><style>
+:root{--bg:#0b0714;--card:#17102a;--line:#2c2050;--txt:#f4f0ff;--mut:#b7a8d9;--acc:#8b5cf6;--acc2:#22d3ee;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#3b1470,transparent),var(--bg);color:var(--txt);min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:28px 18px 48px}h1{font-size:clamp(26px,5vw,42px);margin:6px 0}.sub{color:var(--mut);line-height:1.6}
+.badge{display:inline-block;padding:4px 12px;border:1px solid var(--gold);color:var(--gold);border-radius:999px;font-size:12px;letter-spacing:.12em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f0a1f;color:var(--txt);font-size:15px}
+input[type=color]{height:52px;padding:4px}input[type=range]{padding:0}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+button{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}button:active{transform:scale(.98)}
+.out{background:#0f0a1f;border:1px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,monospace;font-size:13px;line-height:1.6}
+.item{display:flex;gap:10px;align-items:flex-start;background:#0f0a1f;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.item p{flex:1;margin:0;line-height:1.55}.item button{padding:8px 12px;font-size:13px}
+footer{color:var(--mut);font-size:12px;text-align:center;margin-top:34px;line-height:1.7}.ok{color:#34d399}.warn{color:var(--gold)}.bad{color:#f87171}
+</style></head>
+<body><div class="wrap"><span class="badge">JMX GROUP · OPEN SOURCE</span><h1>Gradasi Generator</h1><p class="sub">Generator gradasi CSS gratis untuk kreator: pilih 2–3 warna, atur sudut, pakai preset, lalu salin kode CSS-nya. Versi open-source dasar dari konsep GradasiKu.</p>
+<div class="card"><div id="prev" style="height:220px;border-radius:14px;border:1px solid var(--line)"></div>
+<div class="row"><div><label>Warna 1</label><input type="color" id="c1" value="#8b5cf6"></div>
+<div><div><label>Warna 2</label><input type="color" id="c2" value="#22d3ee"></div></div>
+<div><label>Warna 3 (opsional)</label><input type="color" id="c3" value="#fbbf24"></div>
+<div><label>Tipe</label><select id="type"><option value="linear">Linear</option><option value="radial">Radial</option></select></div></div>
+<label><input type="checkbox" id="use3" style="width:auto"> Pakai warna ketiga</label>
+<label>Sudut: <span id="angv">135</span>°</label><input type="range" id="ang" min="0" max="360" value="135">
+<label>Preset</label><div class="row" id="presets"></div>
+<label>Kode CSS</label><div class="out" id="css"></div>
+<p><button id="copy">Salin CSS</button> <button class="ghost" id="rand">Acak Warna</button> <span id="msg" class="ok"></span></p></div>
+<footer>JMX Group · Open source (MIT) · Bekerja offline, tanpa server, data tidak dikirim ke mana pun.<br>
+Created using generative AI tools · People and Property are fictional</footer></div>
+<script>
+const $=id=>document.getElementById(id);
+const PRESETS=[['Ungu Cyan','#8b5cf6','#22d3ee'],['Senja','#f97316','#ec4899'],['Hutan','#065f46','#a3e635'],['Laut','#0ea5e9','#1e3a8a'],['Emas','#f59e0b','#78350f'],['Permen','#ec4899','#8b5cf6']];
+function css(){const cols=[$('c1').value,$('c2').value];if($('use3').checked)cols.push($('c3').value);
+ return $('type').value==='linear'?`linear-gradient(${$('ang').value}deg, ${cols.join(', ')})`:`radial-gradient(circle, ${cols.join(', ')})`;}
+function render(){$('angv').textContent=$('ang').value;const g=css();$('prev').style.background=g;$('css').textContent='background: '+g+';';}
+PRESETS.forEach(p=>{const b=document.createElement('button');b.className='ghost';b.textContent=p[0];
+ b.style.background=`linear-gradient(90deg,${p[1]},${p[2]})`;b.onclick=()=>{$('c1').value=p[1];$('c2').value=p[2];render();};$('presets').appendChild(b);});
+['c1','c2','c3','type','use3','ang'].forEach(id=>$(id).addEventListener('input',render));
+$('copy').onclick=async()=>{await navigator.clipboard.writeText($('css').textContent);$('msg').textContent='Tersalin!';};
+$('rand').onclick=()=>{const r=()=>'#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');$('c1').value=r();$('c2').value=r();$('c3').value=r();render();};
+render();
+</script></body></html>
